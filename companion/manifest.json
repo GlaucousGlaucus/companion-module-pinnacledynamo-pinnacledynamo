@@ -1,0 +1,27 @@
+{
+	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+	"type": "connection",
+	"id": "pinnacledynamo-pinnacledynamo",
+	"name": "Pinnacle Dynamo",
+	"shortname": "pinnacle-dynamo",
+	"description": "Control Pinnacle Dynamo presentation software: slides, groups, macros, overlays, media, audio and the stage screen.",
+	"version": "0.0.0",
+	"license": "MIT",
+	"repository": "",
+	"bugs": "",
+	"maintainers": [
+		{
+			"name": "Arpit Benjamin"
+		}
+	],
+	"legacyIds": [],
+	"runtime": {
+		"type": "node22",
+		"api": "nodejs-ipc",
+		"apiVersion": "0.0.0",
+		"entrypoint": "../dist/main.js"
+	},
+	"manufacturer": "Pinnacle Dynamo",
+	"products": ["Pinnacle Dynamo"],
+	"keywords": ["presentation", "lyrics", "church", "worship", "slides"]
+}
