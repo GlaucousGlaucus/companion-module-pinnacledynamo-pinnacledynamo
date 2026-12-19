@@ -19,6 +19,14 @@ export function getVariableDefinitions(state: AppState): CompanionVariableDefini
 		...timerVariableDefinitions(state),
 		timers_running: { name: 'Timers: number running' },
 
+		layer_slide: { name: 'Layers: slide has something on it (true/false)' },
+		layer_media: { name: 'Layers: background media has something on it (true/false)' },
+		layer_announcements: { name: 'Layers: announcements has something on it (true/false)' },
+		layer_audio: { name: 'Layers: audio has something on it (true/false)' },
+		layer_overlays: { name: 'Layers: overlays has something on it (true/false)' },
+		layers_any: { name: 'Layers: any layer has something on it (true/false)' },
+		layers_uncleared: { name: 'Layers: names of layers with something on them' },
+
 		presentation_name: { name: 'Presentation: name' },
 		presentation_arrangement: { name: 'Presentation: arrangement' },
 		presentation_list: { name: 'Presentation: loaded playlist or library' },
@@ -67,6 +75,33 @@ function layerValues(layer: LayerStatus | undefined) {
 	}
 }
 
+const LAYER_NAMES = [
+	['slide', 'Slide'],
+	['media', 'Media'],
+	['announcements', 'Announcements'],
+	['audio', 'Audio'],
+	['overlays', 'Overlays'],
+] as const
+
+/** Empty until the app reports layer status, so an older app shows blanks rather than false. */
+function clearLayerValues(state: AppState): CompanionVariableValues {
+	const layers = state.layers
+	const flag = (value: boolean | undefined) => (layers ? value === true : '')
+	return {
+		layer_slide: flag(layers?.slide),
+		layer_media: flag(layers?.media),
+		layer_announcements: flag(layers?.announcements),
+		layer_audio: flag(layers?.audio),
+		layer_overlays: flag(layers?.overlays),
+		layers_any: flag(layers?.any),
+		layers_uncleared: layers
+			? LAYER_NAMES.filter(([id]) => layers[id])
+					.map(([, label]) => label)
+					.join(', ')
+			: '',
+	}
+}
+
 export function getVariableValues(state: AppState): CompanionVariableValues {
 	const presentation = state.presentation
 	const audio = state.audio
@@ -104,6 +139,8 @@ export function getVariableValues(state: AppState): CompanionVariableValues {
 			.join(', '),
 
 		stage_message: state.stage.message,
+
+		...clearLayerValues(state),
 
 		timers_running: state.timers.timers.filter((timer) => timer.state === 'running').length,
 		...Object.fromEntries(

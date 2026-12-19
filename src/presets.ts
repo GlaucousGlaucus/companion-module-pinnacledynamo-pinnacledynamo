@@ -96,7 +96,18 @@ export function getPresets(input: PresetInput): {
 	]
 
 	const clear = [
-		add('clear_all', button('Clear all', 'CLEAR ALL', 'clear', { layer: 'all' }, { bgcolor: COLORS.live })),
+		add(
+			'clear_all',
+			button(
+				'Clear all',
+				'CLEAR ALL',
+				'clear',
+				{ layer: 'all' },
+				{
+					feedbacks: [{ feedbackId: 'layer_uncleared', options: { layer: 'any' }, style: { bgcolor: COLORS.live } }],
+				},
+			),
+		),
 		...(
 			[
 				['slide', 'SLIDE'],
@@ -105,7 +116,18 @@ export function getPresets(input: PresetInput): {
 				['audio', 'AUDIO'],
 				['overlays', 'OVERLAYS'],
 			] as const
-		).map(([layer, text]) => add(`clear_${layer}`, button(`Clear ${layer}`, `CLEAR\\n${text}`, 'clear', { layer }))),
+		).map(([layer, text]) =>
+			add(
+				`clear_${layer}`,
+				button(
+					`Clear ${layer}`,
+					`CLEAR\\n${text}`,
+					'clear',
+					{ layer },
+					{ feedbacks: [{ feedbackId: 'layer_uncleared', options: { layer }, style: { bgcolor: COLORS.live } }] },
+				),
+			),
+		),
 	]
 
 	const macros = state.macroCollections.flatMap((collection) =>

@@ -84,6 +84,11 @@ export interface StageStatus {
 	message: string
 }
 
+export type ClearableLayer = 'slide' | 'media' | 'announcements' | 'audio' | 'overlays'
+
+/** Which layers have something on them (the app's lit Clear buttons). From GET /clear/status. */
+export type LayersStatus = Record<ClearableLayer, boolean> & { any: boolean }
+
 export type TimerState = 'idle' | 'running' | 'paused' | 'finished'
 export type TimerOperation = 'start' | 'stop' | 'toggle' | 'reset'
 

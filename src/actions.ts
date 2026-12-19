@@ -46,6 +46,15 @@ export const CLEAR_CHOICES: DropdownChoice<string>[] = [
 	{ id: 'overlays', label: 'Overlays' },
 ]
 
+export const LAYER_STATUS_CHOICES: DropdownChoice<string>[] = [
+	{ id: 'any', label: 'Any layer' },
+	{ id: 'slide', label: 'Slide' },
+	{ id: 'media', label: 'Media' },
+	{ id: 'announcements', label: 'Announcements' },
+	{ id: 'audio', label: 'Audio' },
+	{ id: 'overlays', label: 'Overlays' },
+]
+
 export const STAGE_LAYOUT_CHOICES: DropdownChoice<string>[] = [
 	{ id: 'normal', label: 'Normal' },
 	{ id: 'slides-view', label: 'Slides view' },

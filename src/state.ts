@@ -6,6 +6,7 @@ import type {
 	OverlaysStatus,
 	Playlist,
 	PresentationStatus,
+	LayersStatus,
 	StageStatus,
 	TimerStatus,
 	TimersStatus,
@@ -19,6 +20,8 @@ export class AppState {
 	overlays: OverlaysStatus = { live: [] }
 	stage: StageStatus = { message: '' }
 	timers: TimersStatus = { timers: [] }
+	/** Null until the app sends it; an app without layer status never does. */
+	layers: LayersStatus | null = null
 
 	macroCollections: MacroCollection[] = []
 	overlayList: Overlay[] = []

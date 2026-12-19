@@ -11,6 +11,7 @@ import {
 	type OverlaysStatus,
 	type Playlist,
 	type PresentationStatus,
+	type LayersStatus,
 	type StageStatus,
 	type TimersStatus,
 } from './api.js'
@@ -128,6 +129,10 @@ export default class PinnacleDynamoInstance extends InstanceBase<ModuleTypes> {
 			case 'stage':
 				state.stage = data as StageStatus
 				this.checkFeedbacks('stage_message_shown')
+				break
+			case 'layers':
+				state.layers = data as LayersStatus
+				this.checkFeedbacks('layer_uncleared')
 				break
 			case 'timers': {
 				const listBefore = state.timerListKey()

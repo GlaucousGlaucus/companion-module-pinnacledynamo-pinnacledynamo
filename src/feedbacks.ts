@@ -1,5 +1,5 @@
 import type { CompanionFeedbackDefinitions } from '@companion-module/base'
-import { LAYER_CHOICES, num, overlaySlideChoices, str, timerOption } from './actions.js'
+import { LAYER_CHOICES, LAYER_STATUS_CHOICES, num, overlaySlideChoices, str, timerOption } from './actions.js'
 import { parseOverlaySlideKey, timerTextSeconds, type AppState } from './state.js'
 
 export const COLORS = {
@@ -126,6 +126,17 @@ export function getFeedbackDefinitions(state: AppState): CompanionFeedbackDefini
 				if (!found || found.state === 'idle' || found.has_overran) return false
 				const seconds = timerTextSeconds(found.text)
 				return seconds !== null && seconds <= num(feedback.options, 'seconds', 0)
+			},
+		},
+		layer_uncleared: {
+			type: 'boolean',
+			name: 'Clear: Layer has something on it',
+			description: "Lit like the app's Clear buttons while the layer hasn't been cleared.",
+			defaultStyle: { bgcolor: COLORS.live, color: COLORS.white },
+			options: [{ type: 'dropdown', id: 'layer', label: 'Layer', default: 'any', choices: LAYER_STATUS_CHOICES }],
+			callback: (feedback) => {
+				const layer = str(feedback.options, 'layer') as keyof NonNullable<AppState['layers']>
+				return state.layers?.[layer] === true
 			},
 		},
 		stage_message_shown: {
