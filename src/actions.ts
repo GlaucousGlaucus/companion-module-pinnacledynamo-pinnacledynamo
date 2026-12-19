@@ -403,6 +403,13 @@ export function getActionDefinitions(ctx: ActionContext): ActionDefinitions {
 			},
 		},
 
+		// Tools
+		find_mouse: simple(
+			'Tools: Find my mouse',
+			async () => api().post('/tools/find-mouse'),
+			'Moves the mouse pointer to the centre of the Pinnacle Dynamo window.',
+		),
+
 		// Module
 		refresh_lists: simple(
 			'Module: Refresh macros, overlays and playlists',

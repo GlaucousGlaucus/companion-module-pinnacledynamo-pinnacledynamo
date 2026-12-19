@@ -221,6 +221,8 @@ export function getPresets(input: PresetInput): {
 		add('stage_normal', button('Stage layout: Normal', 'STAGE\\nNORMAL', 'stage_layout', { layout: 'normal' })),
 	]
 
+	const tools = [add('find_mouse', button('Find my mouse', 'FIND\\nMOUSE', 'find_mouse'))]
+
 	const structure: CompanionPresetSection<ModuleTypes>[] = [
 		{ id: 'presentation', name: 'Presentation', definitions: presentation },
 		{ id: 'clear', name: 'Clear', definitions: clear },
@@ -229,6 +231,7 @@ export function getPresets(input: PresetInput): {
 		{ id: 'audio', name: 'Audio', definitions: audio },
 		{ id: 'media', name: 'Media', definitions: media },
 		{ id: 'stage', name: 'Stage', definitions: stage },
+		{ id: 'tools', name: 'Tools', definitions: tools },
 	].filter((section) => section.definitions.length > 0)
 
 	return { structure, presets }

@@ -19,6 +19,7 @@ The connection turns green once it receives live status. A red "authentication f
 - **Overlay**: show, hide or toggle an overlay slide.
 - **Audio** and **Media**: transport, seek, volume, mute, playlists.
 - **Stage**: show or clear a message, change the layout.
+- **Find my mouse**: move the mouse pointer to the centre of the Pinnacle Dynamo window, as Tools > Find My Mouse does.
 - **Refresh macros, overlays and playlists**: reload the dropdowns and presets after changing them in the app. This also happens on every reconnect.
 
 Playlist item numbers follow the loaded playlist, so they change when it is reordered. Prefer group names and next/previous where you can.
@@ -36,4 +37,4 @@ Group is live, audio state, audio muted, media layer state, overlay slide is liv
 
 ### Presets
 
-Presentation navigation, clear buttons, one button per macro (with its icon and colour) and per overlay slide (lit while live), audio and media transport, and stage messages.
+Presentation navigation, clear buttons, one button per macro (with its icon and colour) and per overlay slide (lit while live), audio and media transport, stage messages, and Find my mouse.
