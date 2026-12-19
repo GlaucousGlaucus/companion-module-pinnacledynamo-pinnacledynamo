@@ -18,10 +18,24 @@ In Companion, set **Settings → Developer modules path** to the folder containi
 ## Check and package
 
 ```
-npm run lint
-npm run build
+npm run check      # type-check, eslint and prettier, as CI runs them
 npm run package    # companion-module-build -> pinnacledynamo-pinnacledynamo-<version>.tgz
 ```
+
+## Releasing
+
+CI (`.github/workflows/ci.yml`) runs the checks and packages the module on every push to `main`
+and on pull requests.
+
+To publish a release:
+
+1. Set `version` in `package.json` (for example `0.2.0`) and commit it.
+2. Tag that commit `v<version>` and push the tag: `git tag v0.2.0` then `git push origin v0.2.0`.
+
+`.github/workflows/release.yml` then checks the tag matches `package.json`, runs the checks,
+packages the module and creates a GitHub release with the `.tgz` attached and generated notes.
+A version with a suffix, such as `0.2.0-beta.1`, becomes a prerelease. Users install the `.tgz`
+from Companion's Modules page.
 
 ## License
 
