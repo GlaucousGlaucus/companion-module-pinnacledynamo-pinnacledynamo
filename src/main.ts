@@ -12,6 +12,7 @@ import {
 	type Playlist,
 	type PresentationStatus,
 	type StageStatus,
+	type TimersStatus,
 } from './api.js'
 import { DEFAULT_CONFIG, getConfigFields, type ModuleConfig, type ModuleSecrets } from './config.js'
 import { EventStream, type ServerEvent } from './events.js'
@@ -128,6 +129,17 @@ export default class PinnacleDynamoInstance extends InstanceBase<ModuleTypes> {
 				state.stage = data as StageStatus
 				this.checkFeedbacks('stage_message_shown')
 				break
+			case 'timers': {
+				const listBefore = state.timerListKey()
+				state.timers = data as TimersStatus
+				if (state.timerListKey() !== listBefore) {
+					// New, removed or renamed timers change dropdowns, variables and presets.
+					this.#applyDefinitions()
+					return
+				}
+				this.checkFeedbacks('timer_state', 'timer_overran', 'timer_time_below')
+				break
+			}
 			default:
 				return
 		}
@@ -183,7 +195,7 @@ export default class PinnacleDynamoInstance extends InstanceBase<ModuleTypes> {
 	#applyDefinitions(): void {
 		this.setActionDefinitions(getActionDefinitions(this))
 		this.setFeedbackDefinitions(getFeedbackDefinitions(this.state))
-		this.setVariableDefinitions(getVariableDefinitions())
+		this.setVariableDefinitions(getVariableDefinitions(this.state))
 		const { structure, presets } = getPresets({ state: this.state, label: this.label, macroIcons: this.#macroIcons })
 		this.setPresetDefinitions(structure, presets)
 		this.setVariableValues(getVariableValues(this.state))

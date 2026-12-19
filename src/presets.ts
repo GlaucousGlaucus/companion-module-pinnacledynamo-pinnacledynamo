@@ -221,6 +221,78 @@ export function getPresets(input: PresetInput): {
 		add('stage_normal', button('Stage layout: Normal', 'STAGE\\nNORMAL', 'stage_layout', { layout: 'normal' })),
 	]
 
+	const timers = [
+		...state.timers.timers.flatMap((timer, index) => {
+			const n = index + 1
+			const which = { timer: timer.id }
+			return [
+				add(
+					`timer_${timer.id}_toggle`,
+					button(
+						`${timer.name}: start / stop`,
+						`${timer.name}\\n${v(`timer_${n}_time`)}`,
+						'timer_operation',
+						{ ...which, operation: 'toggle' },
+						{
+							size: '14',
+							feedbacks: [
+								{
+									feedbackId: 'timer_state',
+									options: { ...which, state: 'running' },
+									style: { bgcolor: COLORS.playing },
+								},
+								{
+									feedbackId: 'timer_state',
+									options: { ...which, state: 'paused' },
+									style: { bgcolor: COLORS.paused },
+								},
+								{
+									feedbackId: 'timer_state',
+									options: { ...which, state: 'finished' },
+									style: { bgcolor: COLORS.live },
+								},
+								{ feedbackId: 'timer_overran', options: which, style: { bgcolor: COLORS.live } },
+							],
+						},
+					),
+				),
+				add(
+					`timer_${timer.id}_reset`,
+					button(
+						`${timer.name}: reset`,
+						`RESET\\n${timer.name}`,
+						'timer_operation',
+						{ ...which, operation: 'reset' },
+						{ size: '14' },
+					),
+				),
+				add(
+					`timer_${timer.id}_plus`,
+					button(
+						`${timer.name}: +1 minute`,
+						`+1 MIN\\n${timer.name}`,
+						'timer_increment',
+						{ ...which, seconds: 60 },
+						{ size: '14' },
+					),
+				),
+				add(
+					`timer_${timer.id}_minus`,
+					button(
+						`${timer.name}: -1 minute`,
+						`-1 MIN\\n${timer.name}`,
+						'timer_increment',
+						{ ...which, seconds: -60 },
+						{ size: '14' },
+					),
+				),
+			]
+		}),
+		add('timers_start_all', button('Start all timers', 'START\\nALL', 'timer_all_operation', { operation: 'start' })),
+		add('timers_stop_all', button('Stop all timers', 'STOP\\nALL', 'timer_all_operation', { operation: 'stop' })),
+		add('timers_reset_all', button('Reset all timers', 'RESET\\nALL', 'timer_all_operation', { operation: 'reset' })),
+	]
+
 	const tools = [add('find_mouse', button('Find my mouse', 'FIND\\nMOUSE', 'find_mouse'))]
 
 	const structure: CompanionPresetSection<ModuleTypes>[] = [
@@ -231,6 +303,7 @@ export function getPresets(input: PresetInput): {
 		{ id: 'audio', name: 'Audio', definitions: audio },
 		{ id: 'media', name: 'Media', definitions: media },
 		{ id: 'stage', name: 'Stage', definitions: stage },
+		{ id: 'timers', name: 'Timers', definitions: timers },
 		{ id: 'tools', name: 'Tools', definitions: tools },
 	].filter((section) => section.definitions.length > 0)
 

@@ -84,6 +84,23 @@ export interface StageStatus {
 	message: string
 }
 
+export type TimerState = 'idle' | 'running' | 'paused' | 'finished'
+export type TimerOperation = 'start' | 'stop' | 'toggle' | 'reset'
+
+/** One timer in the 'timers' event (the app's TimerCurrent without value_ms). */
+export interface TimerStatus {
+	id: string
+	name: string
+	state: TimerState
+	/** As the app shows it: MM:SS or HH:MM:SS, with a leading '-' once it has overrun. */
+	text: string
+	has_overran: boolean
+}
+
+export interface TimersStatus {
+	timers: TimerStatus[]
+}
+
 export interface Macro {
 	id: number
 	name: string

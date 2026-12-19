@@ -2,8 +2,23 @@ import type { CompanionVariableDefinitions, CompanionVariableValues } from '@com
 import type { LayerStatus } from './api.js'
 import type { AppState } from './state.js'
 
-export function getVariableDefinitions(): CompanionVariableDefinitions {
+/** Per-timer variables, numbered from 1 in the Timers panel's order. */
+function timerVariableDefinitions(state: AppState): CompanionVariableDefinitions {
+	const definitions: CompanionVariableDefinitions = {}
+	state.timers.timers.forEach((timer, index) => {
+		const n = index + 1
+		definitions[`timer_${n}_name`] = { name: `Timer ${n}: name (now "${timer.name}")` }
+		definitions[`timer_${n}_time`] = { name: `Timer ${n}: time shown` }
+		definitions[`timer_${n}_state`] = { name: `Timer ${n}: state (idle, running, paused, finished)` }
+	})
+	return definitions
+}
+
+export function getVariableDefinitions(state: AppState): CompanionVariableDefinitions {
 	return {
+		...timerVariableDefinitions(state),
+		timers_running: { name: 'Timers: number running' },
+
 		presentation_name: { name: 'Presentation: name' },
 		presentation_arrangement: { name: 'Presentation: arrangement' },
 		presentation_list: { name: 'Presentation: loaded playlist or library' },
@@ -89,5 +104,14 @@ export function getVariableValues(state: AppState): CompanionVariableValues {
 			.join(', '),
 
 		stage_message: state.stage.message,
+
+		timers_running: state.timers.timers.filter((timer) => timer.state === 'running').length,
+		...Object.fromEntries(
+			state.timers.timers.flatMap((timer, index) => [
+				[`timer_${index + 1}_name`, timer.name],
+				[`timer_${index + 1}_time`, timer.text],
+				[`timer_${index + 1}_state`, timer.state],
+			]),
+		),
 	}
 }

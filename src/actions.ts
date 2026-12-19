@@ -1,11 +1,12 @@
 import type {
 	CompanionActionDefinition,
 	CompanionActionDefinitions,
+	CompanionInputFieldDropdown,
 	CompanionOptionValues,
 	DropdownChoice,
 } from '@companion-module/base'
-import { segment, type MediaLayer, type PdApiClient } from './api.js'
-import { parseOverlaySlideKey, overlaySlideKey, type AppState } from './state.js'
+import { segment, type MediaLayer, type PdApiClient, type TimerOperation } from './api.js'
+import { parseDuration, parseOverlaySlideKey, overlaySlideKey, type AppState } from './state.js'
 import type { ModuleTypes } from './types.js'
 
 type ActionDefinitions = CompanionActionDefinitions<ModuleTypes['actions']>
@@ -52,6 +53,30 @@ export const STAGE_LAYOUT_CHOICES: DropdownChoice<string>[] = [
 	{ id: 'window-capture', label: 'Window capture' },
 ]
 
+export const TIMER_OPERATION_CHOICES: DropdownChoice<TimerOperation>[] = [
+	{ id: 'toggle', label: 'Start / stop' },
+	{ id: 'start', label: 'Start' },
+	{ id: 'stop', label: 'Stop (pause)' },
+	{ id: 'reset', label: 'Reset' },
+]
+
+export function timerChoices(state: AppState): DropdownChoice<string>[] {
+	return state.timers.timers.map((timer) => ({ id: timer.id, label: timer.name }))
+}
+
+export function timerOption(state: AppState): CompanionInputFieldDropdown {
+	const choices = timerChoices(state)
+	return {
+		type: 'dropdown',
+		id: 'timer',
+		label: 'Timer',
+		default: choices[0]?.id ?? '',
+		choices,
+		allowCustom: true,
+		tooltip: 'Pick a timer, or type its name.',
+	}
+}
+
 export function macroChoices(state: AppState): DropdownChoice<number>[] {
 	return state.macroCollections.flatMap((collection) =>
 		collection.macros.map((macro) => ({ id: macro.id, label: `${collection.name} / ${macro.name}` })),
@@ -84,6 +109,22 @@ export function getActionDefinitions(ctx: ActionContext): ActionDefinitions {
 	const overlaySlides = overlaySlideChoices(state)
 	const mediaPlaylists = playlistChoices(state.mediaPlaylists)
 	const audioPlaylists = playlistChoices(state.audioPlaylists)
+	const timer = (options: CompanionOptionValues): string => {
+		const ref = str(options, 'timer').trim()
+		if (!ref) throw new Error('Pick a timer')
+		return segment(ref)
+	}
+	const startAfter = {
+		type: 'checkbox' as const,
+		id: 'start',
+		label: 'Start it',
+		default: true,
+	}
+	/** Changing a timer's settings resets it; PUT /timers/{t}/start also starts it. */
+	const setTimer = async (options: CompanionOptionValues, settings: Record<string, unknown>) =>
+		options.start === true
+			? api().put(`/timers/${timer(options)}/start`, settings)
+			: api().put(`/timers/${timer(options)}`, settings)
 
 	const simple = (name: string, run: () => Promise<unknown>, description?: string): ActionDefinition => ({
 		name,
@@ -400,6 +441,81 @@ export function getActionDefinitions(ctx: ActionContext): ActionDefinitions {
 			options: [{ type: 'dropdown', id: 'layout', label: 'Layout', default: 'normal', choices: STAGE_LAYOUT_CHOICES }],
 			callback: async (action) => {
 				await api().put(`/stage/layout/${segment(str(action.options, 'layout') || 'normal')}`)
+			},
+		},
+
+		// Timers
+		timer_operation: {
+			name: 'Timer: Start, stop or reset',
+			options: [
+				timerOption(state),
+				{ type: 'dropdown', id: 'operation', label: 'Do', default: 'toggle', choices: TIMER_OPERATION_CHOICES },
+			],
+			callback: async (action) => {
+				await api().post(`/timers/${timer(action.options)}/${segment(str(action.options, 'operation') || 'toggle')}`)
+			},
+		},
+		timer_all_operation: {
+			name: 'Timer: Start, stop or reset all timers',
+			options: [{ type: 'dropdown', id: 'operation', label: 'Do', default: 'stop', choices: TIMER_OPERATION_CHOICES }],
+			callback: async (action) => {
+				await api().post(`/timers/${segment(str(action.options, 'operation') || 'stop')}`)
+			},
+		},
+		timer_increment: {
+			name: 'Timer: Add or take away time',
+			description: 'A countdown gets more time left; a finished one is paused at its new time.',
+			options: [
+				timerOption(state),
+				{
+					type: 'number',
+					id: 'seconds',
+					label: 'Seconds (negative takes time away)',
+					default: 60,
+					min: -86400,
+					max: 86400,
+				},
+			],
+			callback: async (action) => {
+				await api().post(`/timers/${timer(action.options)}/increment/${num(action.options, 'seconds', 0)}`)
+			},
+		},
+		timer_set_countdown: {
+			name: 'Timer: Set countdown',
+			description: 'Makes the timer a countdown of this length. This resets it.',
+			options: [
+				timerOption(state),
+				{
+					type: 'textinput',
+					id: 'duration',
+					label: 'Length (seconds, M:SS or H:MM:SS)',
+					default: '5:00',
+					regex: '/^\\d+(:\\d{1,2}){0,2}$/',
+				},
+				startAfter,
+			],
+			callback: async (action) => {
+				const duration = parseDuration(str(action.options, 'duration'))
+				if (duration === null) throw new Error(`Not a length: ${str(action.options, 'duration')}`)
+				await setTimer(action.options, { type: 'countdown', duration_ms: duration })
+			},
+		},
+		timer_set_count_to_time: {
+			name: 'Timer: Set count to time',
+			description: 'Makes the timer count down to a time of day. This resets it.',
+			options: [
+				timerOption(state),
+				{
+					type: 'textinput',
+					id: 'time',
+					label: 'Time of day (HH:MM or HH:MM:SS)',
+					default: '10:30',
+					regex: '/^\\d{1,2}:\\d{2}(:\\d{2})?$/',
+				},
+				startAfter,
+			],
+			callback: async (action) => {
+				await setTimer(action.options, { type: 'count_to_time', target_time: str(action.options, 'time').trim() })
 			},
 		},
 

@@ -1,6 +1,6 @@
 import type { CompanionFeedbackDefinitions } from '@companion-module/base'
-import { LAYER_CHOICES, overlaySlideChoices, str } from './actions.js'
-import { parseOverlaySlideKey, type AppState } from './state.js'
+import { LAYER_CHOICES, num, overlaySlideChoices, str, timerOption } from './actions.js'
+import { parseOverlaySlideKey, timerTextSeconds, type AppState } from './state.js'
 
 export const COLORS = {
 	white: '#ffffff',
@@ -20,6 +20,7 @@ const STATE_CHOICES = [
 
 export function getFeedbackDefinitions(state: AppState): CompanionFeedbackDefinitions {
 	const overlaySlides = overlaySlideChoices(state)
+	const timer = timerOption(state)
 
 	return {
 		group_live: {
@@ -83,6 +84,48 @@ export function getFeedbackDefinitions(state: AppState): CompanionFeedbackDefini
 			callback: (feedback) => {
 				const slide = parseOverlaySlideKey(str(feedback.options, 'slide'))
 				return !!slide && state.isOverlaySlideLive(slide.overlayId, slide.slideId)
+			},
+		},
+		timer_state: {
+			type: 'boolean',
+			name: 'Timer: State',
+			defaultStyle: { bgcolor: COLORS.playing, color: COLORS.white },
+			options: [
+				timer,
+				{
+					type: 'dropdown',
+					id: 'state',
+					label: 'State',
+					default: 'running',
+					choices: [
+						{ id: 'running', label: 'Running' },
+						{ id: 'paused', label: 'Paused' },
+						{ id: 'finished', label: 'Finished' },
+						{ id: 'idle', label: 'Not started (or reset)' },
+					],
+				},
+			],
+			callback: (feedback) => state.findTimer(str(feedback.options, 'timer'))?.state === str(feedback.options, 'state'),
+		},
+		timer_overran: {
+			type: 'boolean',
+			name: 'Timer: Has overrun',
+			description: 'A timer that may overrun has passed zero.',
+			defaultStyle: { bgcolor: COLORS.live, color: COLORS.white },
+			options: [timer],
+			callback: (feedback) => state.findTimer(str(feedback.options, 'timer'))?.has_overran === true,
+		},
+		timer_time_below: {
+			type: 'boolean',
+			name: 'Timer: Time shown at or below',
+			description: 'For a warning near the end of a countdown. Off once it has overrun, and while it is not started.',
+			defaultStyle: { bgcolor: COLORS.paused, color: COLORS.white },
+			options: [timer, { type: 'number', id: 'seconds', label: 'Seconds', default: 60, min: 0, max: 86400 }],
+			callback: (feedback) => {
+				const found = state.findTimer(str(feedback.options, 'timer'))
+				if (!found || found.state === 'idle' || found.has_overran) return false
+				const seconds = timerTextSeconds(found.text)
+				return seconds !== null && seconds <= num(feedback.options, 'seconds', 0)
 			},
 		},
 		stage_message_shown: {
