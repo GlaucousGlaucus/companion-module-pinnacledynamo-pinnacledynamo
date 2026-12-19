@@ -18,7 +18,7 @@ The connection turns green once it receives live status. A red "authentication f
 ### Actions
 
 - **Presentation**: next/previous slide or group, go to a group by name (pressing "Chorus" again walks through each chorus), go to a slide number, select or show playlist items.
-- **Clear**: all layers, or slide, media, audio or overlays.
+- **Clear**: all layers, or slide, media, announcements, audio or overlays. "All layers" clears announcements too, as Clear All in the app does. Clearing announcements needs a Pinnacle Dynamo version with it in its API.
 - **Macro**: run any macro.
 - **Overlay**: show, hide or toggle an overlay slide.
 - **Audio** and **Media**: transport, seek, volume, mute, playlists.

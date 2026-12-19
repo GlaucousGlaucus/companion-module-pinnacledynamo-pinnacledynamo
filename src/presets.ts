@@ -97,9 +97,15 @@ export function getPresets(input: PresetInput): {
 
 	const clear = [
 		add('clear_all', button('Clear all', 'CLEAR ALL', 'clear', { layer: 'all' }, { bgcolor: COLORS.live })),
-		...(['slide', 'media', 'audio', 'overlays'] as const).map((layer) =>
-			add(`clear_${layer}`, button(`Clear ${layer}`, `CLEAR\\n${layer.toUpperCase()}`, 'clear', { layer })),
-		),
+		...(
+			[
+				['slide', 'SLIDE'],
+				['media', 'MEDIA'],
+				['announcements', 'ANNOUNCE'],
+				['audio', 'AUDIO'],
+				['overlays', 'OVERLAYS'],
+			] as const
+		).map(([layer, text]) => add(`clear_${layer}`, button(`Clear ${layer}`, `CLEAR\\n${text}`, 'clear', { layer }))),
 	]
 
 	const macros = state.macroCollections.flatMap((collection) =>

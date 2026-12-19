@@ -41,6 +41,7 @@ export const CLEAR_CHOICES: DropdownChoice<string>[] = [
 	{ id: 'all', label: 'All layers' },
 	{ id: 'slide', label: 'Slide' },
 	{ id: 'media', label: 'Media' },
+	{ id: 'announcements', label: 'Announcements' },
 	{ id: 'audio', label: 'Audio' },
 	{ id: 'overlays', label: 'Overlays' },
 ]
