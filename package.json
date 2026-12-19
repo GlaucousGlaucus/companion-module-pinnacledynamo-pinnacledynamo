@@ -2,6 +2,14 @@
 	"name": "pinnacledynamo-pinnacledynamo",
 	"version": "0.1.0",
 	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/GlaucousGlaucus/companion-module-pinnacledynamo-pinnacledynamo.git"
+	},
+	"bugs": {
+		"url": "https://github.com/GlaucousGlaucus/companion-module-pinnacledynamo-pinnacledynamo/issues"
+	},
+	"homepage": "https://github.com/GlaucousGlaucus/companion-module-pinnacledynamo-pinnacledynamo#readme",
 	"private": true,
 	"type": "module",
 	"main": "dist/main.js",

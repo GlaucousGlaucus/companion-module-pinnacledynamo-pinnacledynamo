@@ -7,8 +7,8 @@
 	"description": "Control Pinnacle Dynamo presentation software: slides, groups, macros, overlays, media, audio and the stage screen.",
 	"version": "0.0.0",
 	"license": "MIT",
-	"repository": "",
-	"bugs": "",
+	"repository": "git+https://github.com/GlaucousGlaucus/companion-module-pinnacledynamo-pinnacledynamo.git",
+	"bugs": "https://github.com/GlaucousGlaucus/companion-module-pinnacledynamo-pinnacledynamo/issues",
 	"maintainers": [
 		{
 			"name": "Arpit Benjamin"
